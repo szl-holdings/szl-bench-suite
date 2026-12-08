@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'sha256-9ePbiYxuDM6h449EqXDivfoLMrfdhGRmYQmVq0FE1j8=' 'self'; img-src 'self'; script-src 'sha256-O435pAYsRt2BjLsyYoYBeoRsXQEs2SJf48ipTj9pt+w='; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="szl-results-sha256" content="f981c7b33aa0ccc24c070c347fe62fc10737f585577b013dfae44148a3781c28">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>SZL Bench Suite — measured or absent</title>
+  <link rel="icon" type="image/svg+xml" href="szl/logos/szl_favicon.svg">
+  <link rel="stylesheet" href="szl/szl-design-system.css">
+  <style>
+    /* SZL KANCHAY v1.3.0, dark operator surface: every color and face is a token from szl/szl-design-system.css. */
+    body { min-width: 320px; }
+    .nav__brand { min-block-size: var(--target-size-coarse); }
+    .nav__link { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--target-size-coarse); }
+    .wrap { width: min(var(--container), calc(100% - 2 * var(--space-4))); margin: var(--space-10) auto var(--space-12); scroll-margin-block-start: calc(64px + var(--space-4)); }
+    .wrap:focus-visible { box-shadow: none; }
+    .intro { margin-block-end: var(--space-6); }
+    .intro h1 { max-width: 24ch; font-size: clamp(var(--text-2xl), 5vw, var(--text-4xl)); text-wrap: balance; }
+    .intro p { margin: 0; text-wrap: pretty; }
+    .status { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); align-items: center; margin: 0 0 var(--space-6); padding: var(--space-4) var(--space-5); background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--holo-edge) border-box; background-color: var(--surface); border: var(--border-hairline) solid transparent; border-radius: var(--radius-lg); }
+    .status .chip { justify-self: start; color: var(--color-warning-light); font-weight: var(--weight-semibold); letter-spacing: .04em; }
+    .status.good .chip { color: var(--color-success-light); }
+    .status.bad .chip { color: var(--color-error-light); }
+    .status-detail { color: var(--text-sub); font-family: var(--font-mono); font-size: var(--text-xs); font-variant-numeric: tabular-nums lining-nums; overflow-wrap: anywhere; }
+    nav[aria-label="Bench planes"] { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-4); }
+    nav[aria-label="Bench planes"] .btn { min-block-size: var(--target-size-coarse); padding-inline: var(--space-5); border-color: var(--border); }
+    nav[aria-label="Bench planes"] .btn[aria-pressed="true"] { color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); border-color: var(--text-sub); box-shadow: inset 0 -2px 0 var(--text-sub); }
+    nav[aria-label="Bench planes"] .btn[aria-pressed="true"]:focus-visible { outline: var(--border-focus) solid var(--focus); outline-offset: 3px; box-shadow: inset 0 -2px 0 var(--text-sub), var(--shadow-focus); }
+    section[hidden] { display: none; }
+    .truth { max-width: none; margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); background: var(--bg-deep); border: var(--border-hairline) solid var(--border-subtle); border-radius: var(--radius-md); color: var(--text-sub); font-size: var(--text-sm); }
+    .table-wrap { overflow-x: auto; border: var(--border-hairline) solid var(--border-subtle); border-radius: var(--radius-md); }
+    .table-wrap:focus-visible { outline: var(--border-focus) solid var(--focus); outline-offset: 3px; }
+    .table { min-width: 860px; }
+    .table th { background: var(--bg-deep); text-transform: none; letter-spacing: var(--tracking-normal); white-space: nowrap; }
+    .table td { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; vertical-align: middle; }
+    .table tbody tr:last-child td { border-bottom: 0; }
+    .table thead th:nth-child(n+3):nth-child(-n+5), #retrieval .table thead th:nth-child(6),
+    .table tr.measured td:nth-child(n+3):nth-child(-n+5), tbody[data-plane="retrieval"] tr.measured td:nth-child(6) { text-align: right; }
+    .table tr.empty td { padding: var(--space-5); color: var(--text-sub); font-family: var(--font-body); text-align: center; }
+    .receipt { white-space: nowrap; }
+    .receipt__label { color: var(--text-sub); }
+    .links { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-3); font-size: var(--text-sm); }
+    .links a { display: inline-flex; align-items: center; min-block-size: var(--target-size-coarse); }
+    .provenance { margin-top: var(--space-6); color: var(--text-sub); font-family: var(--font-mono); font-size: var(--text-xs); font-variant-numeric: tabular-nums lining-nums; overflow-wrap: anywhere; }
+    footer { margin-top: var(--space-6); padding-top: var(--space-4); border-top: var(--border-hairline) solid var(--hairline); color: var(--text-ghost); font-size: var(--text-sm); text-align: center; text-wrap: pretty; }
+    #stamp { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; }
+    @media (max-width: 640px) {
+      .nav { gap: var(--space-3); padding-inline: var(--space-4); }
+      .wrap { margin-top: var(--space-6); }
+      .status { grid-template-columns: 1fr; padding: var(--space-4); }
+      .panel.card { padding: var(--space-4); }
+    }
+    @media (forced-colors: active) {
+      .status { background: Canvas; border-color: CanvasText; }
+      nav[aria-label="Bench planes"] .btn[aria-pressed="true"] { outline: 2px solid ButtonText; }
+      nav[aria-label="Bench planes"] .btn[aria-pressed="true"]:focus-visible { outline-color: Highlight; }
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#evidence">Skip to evidence</a>
+<header class="nav">
+  <a class="nav__brand" href="./"><img src="szl/logos/szl_favicon.svg" alt="" width="48" height="28"><span>SZL Bench Suite</span></a>
+  <div class="nav__links"><a class="nav__link" href="https://github.com/szl-holdings/frontier-bench">Source <span aria-hidden="true">→</span></a></div>
+</header>
+<main id="evidence" class="wrap" tabindex="-1">
+  <noscript><p class="truth">JavaScript is required to validate the evidence payload. No current results have been admitted in this browser; the source links remain available.</p></noscript>
+  <header class="intro">
+    <div class="eyebrow">SZL Bench Suite · evidence surface</div>
+    <h1>Measured evidence, with an honest empty state.</h1>
+    <p class="sub">Engine, retrieval, and quantization rows appear from a controller-admitted payload whose exact <code>results.json</code> bytes match this page. The browser checks the result schema and authentication metadata; the controller verifies receipt HMACs before publication. This page does not run benchmarks.</p>
+  </header>
+
+  <div id="status" class="status warn" role="status" aria-live="polite">
+    <span id="status-badge" class="chip">CHECKING</span>
+    <span id="status-detail" class="status-detail">Validating results.json…</span>
+  </div>
+
+  <nav aria-label="Bench planes">
+    <button type="button" class="btn btn-ghost" data-target="engine" aria-pressed="true">Engine</button>
+    <button type="button" class="btn btn-ghost" data-target="retrieval" aria-pressed="false">Retrieval</button>
+    <button type="button" class="btn btn-ghost" data-target="quant" aria-pressed="false">Quantization</button>
+  </nav>
+
+  <section id="engine">
+    <div class="panel card">
+      <h2 class="card-title" id="engine-title">Engine evidence</h2>
+      <div class="truth">Only receipt-backed observations appear here. The current display repository and its API are evidence consumers; they are not proof that an engine workload ran.</div>
+      <div class="table-wrap" role="region" aria-labelledby="engine-title" tabindex="0">
+        <table class="table">
+          <thead><tr><th scope="col">Model</th><th scope="col">Precision</th><th scope="col">Prompt tok/s</th><th scope="col">Decode tok/s</th><th scope="col">Peak VRAM</th><th scope="col">GPU</th><th scope="col">Date</th><th scope="col">Receipt</th></tr></thead>
+          <tbody data-plane="engine"><tr class="empty"><td colspan="8">Checking evidence payload…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="links"><a href="https://github.com/szl-holdings/frontier-bench">frontier-bench source</a></div>
+    </div>
+  </section>
+
+  <section id="retrieval" hidden>
+    <div class="panel card">
+      <h2 class="card-title" id="retrieval-title">Retrieval evidence</h2>
+      <div class="truth">Rows require a compatible receipt that binds the named method, machine, time, and measured metrics. Hard-coded demo corpora are not silently presented as production evidence.</div>
+      <div class="table-wrap" role="region" aria-labelledby="retrieval-title" tabindex="0">
+        <table class="table">
+          <thead><tr><th scope="col">Corpus</th><th scope="col">Method</th><th scope="col">nDCG@10</th><th scope="col">Recall@100</th><th scope="col">MRR</th><th scope="col">p50 ms</th><th scope="col">GPU</th><th scope="col">Date</th><th scope="col">Receipt</th></tr></thead>
+          <tbody data-plane="retrieval"><tr class="empty"><td colspan="9">Checking evidence payload…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="links"><a href="https://github.com/szl-holdings/retrieval-bench">retrieval-bench source</a></div>
+    </div>
+  </section>
+
+  <section id="quant" hidden>
+    <div class="panel card">
+      <h2 class="card-title" id="quant-title">Quantization evidence</h2>
+      <div class="truth">A plotted point must come from a compatible measured receipt. Synthetic logits, projections, and labels without model-weight and runtime provenance are not admitted.</div>
+      <div class="table-wrap" role="region" aria-labelledby="quant-title" tabindex="0">
+        <table class="table">
+          <thead><tr><th scope="col">Model</th><th scope="col">Precision</th><th scope="col">Perplexity</th><th scope="col">Decode tok/s</th><th scope="col">Peak VRAM</th><th scope="col">GPU</th><th scope="col">Date</th><th scope="col">Receipt</th></tr></thead>
+          <tbody data-plane="quant"><tr class="empty"><td colspan="8">Checking evidence payload…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="links"><a href="https://github.com/szl-holdings/quant-curve">quant-curve source</a></div>
+    </div>
+  </section>
+
+  <div id="provenance" class="provenance">Source and receipt provenance unavailable until results.json validates.</div>
+  <footer>Hash chains establish continuity; admitted MEASURED rows also require the operator-held HMAC key. That authenticates an operator assertion, not independent execution. <span id="stamp"></span></footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const planes = ['engine', 'retrieval', 'quant'];
+  const sourcePins = {
+    engine: {repo: 'frontier-bench', revision: '8b1a3ecb5b567b7836f1d9242694722d316e241c', genesis: 'de352dd39bc106b2d64f8f4cad536e4a26317da6c38d64e282dcb107ab179c37'},
+    retrieval: {repo: 'retrieval-bench', revision: 'ca61ce3f294db1b6deca9e0734c5605e6f58a01b', genesis: 'dff9bc08a2b4cfed07337b8eb31ca7e6382f4a9da87314cc0e328a89fb89ab06'},
+    quant: {repo: 'quant-curve', revision: '3710a43d2566ea1bf820f5687aad07d3de8ea769', genesis: 'cc56e0f6efe1479dd3daccc23d4dabcc0d78de079dac39509f5e4e0777143c0a'}
+  };
+  const columns = {
+    engine: ['model', 'precision', 'prompt_tps', 'decode_tps', 'peak_vram_gb'],
+    retrieval: ['corpus', 'method', 'ndcg10', 'recall100', 'mrr', 'p50_ms'],
+    quant: ['model', 'precision', 'perplexity', 'decode_tps', 'peak_vram_gb']
+  };
+  const spans = {engine: 8, retrieval: 9, quant: 8};
+  const hash64 = /^[0-9a-f]{64}$/;
+  const timestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
+  const artifactName = /^[A-Za-z0-9._/-]{1,128}$/;
+  const expectedDigest = document.querySelector('meta[name="szl-results-sha256"]')?.content || '';
+  const status = document.getElementById('status');
+  const badge = document.getElementById('status-badge');
+  const detail = document.getElementById('status-detail');
+
+  document.querySelectorAll('nav button').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('nav button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      planes.forEach(plane => { document.getElementById(plane).hidden = plane !== button.dataset.target; });
+    });
+  });
+
+  function setStatus(kind, label, message) {
+    status.className = `status ${kind}`;
+    badge.textContent = label;
+    detail.textContent = message;
+  }
+
+  function setEmptyRow(plane, message) {
+    const body = document.querySelector(`tbody[data-plane="${plane}"]`);
+    body.replaceChildren();
+    const row = document.createElement('tr');
+    row.className = 'empty';
+    const cell = document.createElement('td');
+    cell.colSpan = spans[plane];
+    cell.textContent = message;
+    row.appendChild(cell);
+    body.appendChild(row);
+  }
+
+  function unavailable(reason) {
+    setStatus('bad', 'UNAVAILABLE', reason);
+    planes.forEach(plane => setEmptyRow(plane, 'UNAVAILABLE — results payload was not admitted.'));
+    document.getElementById('provenance').textContent = 'No result or empty-state claim is displayed because results.json could not be validated.';
+    document.getElementById('stamp').textContent = 'results.json unavailable';
+  }
+
+  function isObject(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function exactKeys(value, expected) {
+    if (!isObject(value)) return false;
+    const actual = Object.keys(value).sort();
+    const wanted = [...expected].sort();
+    return actual.length === wanted.length && actual.every((key, index) => key === wanted[index]);
+  }
+
+  function boundedText(value, limit = 512) {
+    return typeof value === 'string' && value.trim().length > 0 && [...value].length <= limit;
+  }
+
+  function finite(value) {
+    return typeof value === 'number' && Number.isFinite(value);
+  }
+
+  function validTime(value) {
+    if (typeof value !== 'string' || value.length > 64 || !timestamp.test(value) || Number(value.slice(0, 4)) < 1) return false;
+    const parsed = new Date(value);
+    return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 19) === value.slice(0, 19);
+  }
+
+  function validHash(value) {
+    return typeof value === 'string' && hash64.test(value);
+  }
+
+  function validMetrics(plane, metrics) {
+    if (!isObject(metrics)) return false;
+    if (plane === 'engine') {
+      return exactKeys(metrics, ['model', 'precision', 'prompt_tps', 'decode_tps', 'peak_vram_gb']) &&
+        boundedText(metrics.model) && boundedText(metrics.precision) &&
+        finite(metrics.prompt_tps) && metrics.prompt_tps >= 0 &&
+        finite(metrics.decode_tps) && metrics.decode_tps >= 0 &&
+        finite(metrics.peak_vram_gb) && metrics.peak_vram_gb >= 0;
+    }
+    if (plane === 'retrieval') {
+      return exactKeys(metrics, ['corpus', 'method', 'ndcg10', 'recall100', 'mrr', 'p50_ms']) &&
+        boundedText(metrics.corpus) && boundedText(metrics.method) &&
+        finite(metrics.ndcg10) && metrics.ndcg10 >= 0 && metrics.ndcg10 <= 1 &&
+        finite(metrics.recall100) && metrics.recall100 >= 0 && metrics.recall100 <= 1 &&
+        finite(metrics.mrr) && metrics.mrr >= 0 && metrics.mrr <= 1 &&
+        finite(metrics.p50_ms) && metrics.p50_ms >= 0;
+    }
+    return plane === 'quant' &&
+      exactKeys(metrics, ['model', 'precision', 'perplexity', 'decode_tps', 'peak_vram_gb']) &&
+      boundedText(metrics.model) && boundedText(metrics.precision) &&
+      finite(metrics.perplexity) && metrics.perplexity > 0 &&
+      finite(metrics.decode_tps) && metrics.decode_tps >= 0 &&
+      finite(metrics.peak_vram_gb) && metrics.peak_vram_gb >= 0;
+  }
+
+  function validRow(row, sources) {
+    if (!exactKeys(row, ['plane', 'machine', 'measured_at', 'method', 'metrics', 'receipt', 'source_revision', 'workload', 'artifacts', 'hardware_evidence_sha256', 'receipt_auth'])) return false;
+    if (!planes.includes(row.plane) || row.source_revision !== sources[row.plane].revision) return false;
+    if (!exactKeys(row.machine, ['cpu', 'ram_gb', 'gpu']) ||
+        row.machine.cpu !== 'i9-14900HX' || row.machine.ram_gb !== 128 || row.machine.gpu !== 'RTX 4000 Ada 20GB') return false;
+    if (!boundedText(row.method, 1024) || !validTime(row.measured_at) || !validHash(row.receipt) ||
+        !validHash(row.hardware_evidence_sha256) || !validMetrics(row.plane, row.metrics)) return false;
+    if (!exactKeys(row.workload, ['model_revision', 'data_revision', 'configuration_sha256']) ||
+        !boundedText(row.workload.model_revision) || !boundedText(row.workload.data_revision) ||
+        !validHash(row.workload.configuration_sha256)) return false;
+    if (!isObject(row.artifacts) || Object.keys(row.artifacts).length < 1 || Object.keys(row.artifacts).length > 64 ||
+        !Object.entries(row.artifacts).every(([name, digest]) => artifactName.test(name) && validHash(digest))) return false;
+    return exactKeys(row.receipt_auth, ['alg', 'key_id']) && row.receipt_auth.alg === 'hmac-sha256' &&
+      row.receipt_auth.key_id === 'szl-bench-node-hmac-v1';
+  }
+
+  function validate(data) {
+    if (!exactKeys(data, ['schema_version', 'generated_at', 'data_state', 'count', 'results_sha256', 'sources', 'results'])) throw new Error('top-level payload fields do not match the contract');
+    if (data.schema_version !== 'szl-bench-results/v2') throw new Error('unsupported or missing schema_version');
+    if (!validTime(data.generated_at)) throw new Error('generated_at is invalid');
+    if (!Array.isArray(data.results)) throw new Error('results is not an array');
+    if (!Number.isInteger(data.count) || data.count < 0 || data.count > planes.length * 10000 || data.count !== data.results.length) throw new Error('count does not equal bounded results length');
+    if (!validHash(data.results_sha256)) throw new Error('results_sha256 is missing or malformed');
+    if (!exactKeys(data.sources, planes)) throw new Error('sources does not contain the exact three planes');
+    for (const plane of planes) {
+      const source = data.sources[plane];
+      const pin = sourcePins[plane];
+      if (!exactKeys(source, ['repo', 'revision', 'genesis', 'receipt_count', 'receipt_head', 'integrity']) ||
+          source.repo !== pin.repo || source.revision !== pin.revision || source.genesis !== pin.genesis ||
+          !Number.isInteger(source.receipt_count) || source.receipt_count < 1 || source.receipt_count > 10000 ||
+          !validHash(source.receipt_head) ||
+          (source.receipt_count === 1 && source.receipt_head !== source.genesis) ||
+          !['VERIFIED_UNSIGNED_EMPTY_CHAIN', 'VERIFIED_CHAIN_AND_HMAC_MEASUREMENTS'].includes(source.integrity)) {
+        throw new Error(`invalid ${plane} source provenance`);
+      }
+    }
+    if (!data.results.every(row => validRow(row, data.sources))) throw new Error('one or more result rows violate the admitted schema');
+    if (new Set(data.results.map(row => row.receipt)).size !== data.results.length) throw new Error('duplicate exported receipt');
+    for (const plane of planes) {
+      const measuredCount = data.results.filter(row => row.plane === plane).length;
+      const source = data.sources[plane];
+      const integrity = measuredCount ? 'VERIFIED_CHAIN_AND_HMAC_MEASUREMENTS' : 'VERIFIED_UNSIGNED_EMPTY_CHAIN';
+      if (source.integrity !== integrity || source.receipt_count < measuredCount + 1) throw new Error(`contradictory ${plane} source integrity or receipt count`);
+    }
+    const expected = data.results.length ? 'MEASURED' : 'EMPTY_HONEST';
+    if (data.data_state !== expected) throw new Error('data_state contradicts result count');
+    return data;
+  }
+
+  function valueText(value) {
+    if (value === null || value === undefined || value === '') return '—';
+    return typeof value === 'object' ? JSON.stringify(value) : String(value);
+  }
+
+  function render(data) {
+    for (const plane of planes) {
+      const rows = data.results.filter(row => row.plane === plane);
+      if (!rows.length) {
+        setEmptyRow(plane, 'EMPTY_HONEST — no compatible MEASURED receipt has been admitted.');
+        continue;
+      }
+      const body = document.querySelector(`tbody[data-plane="${plane}"]`);
+      body.replaceChildren();
+      for (const item of rows) {
+        const row = document.createElement('tr');
+        row.className = 'measured';
+        row.title = `receipt ${item.receipt} · source ${item.source_revision}`;
+        for (const key of columns[plane]) {
+          const cell = document.createElement('td');
+          cell.textContent = valueText(item.metrics[key]);
+          row.appendChild(cell);
+        }
+        const gpu = document.createElement('td');
+        gpu.textContent = item.machine.gpu;
+        row.appendChild(gpu);
+        const date = document.createElement('td');
+        date.textContent = item.measured_at.slice(0, 10);
+        row.appendChild(date);
+        const receiptCell = document.createElement('td');
+        const receipt = document.createElement('span');
+        receipt.className = 'receipt';
+        receipt.title = `receipt ${item.receipt}`;
+        const receiptDot = document.createElement('span');
+        receiptDot.className = 'receipt__dot';
+        receiptDot.setAttribute('aria-hidden', 'true');
+        const receiptLabel = document.createElement('span');
+        receiptLabel.className = 'receipt__label';
+        receiptLabel.textContent = 'admitted';
+        const receiptRoot = document.createElement('span');
+        receiptRoot.className = 'receipt__root';
+        receiptRoot.textContent = item.receipt.slice(0, 12);
+        receipt.appendChild(receiptDot);
+        receipt.appendChild(receiptLabel);
+        receipt.appendChild(receiptRoot);
+        receiptCell.appendChild(receipt);
+        row.appendChild(receiptCell);
+        body.appendChild(row);
+      }
+    }
+    const isMeasured = data.data_state === 'MEASURED';
+    setStatus(isMeasured ? 'good' : 'warn', data.data_state, `${data.count} admitted row(s) · generated ${data.generated_at} · digest ${data.results_sha256}`);
+    const sourceText = planes.map(plane => {
+      const source = data.sources[plane];
+      return `${plane}: ${source.repo}@${source.revision.slice(0, 12)} · chain ${source.receipt_head.slice(0, 12)} · ${source.integrity}`;
+    }).join(' | ');
+    document.getElementById('provenance').textContent = sourceText;
+    document.getElementById('stamp').textContent = `results.json ${data.results_sha256.slice(0, 12)}`;
+  }
+
+  async function sha256Hex(bytes) {
+    if (!globalThis.crypto?.subtle) throw new Error('Web Crypto SHA-256 is unavailable');
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function readBoundedBody(response, maxBytes) {
+    if (!response.body || typeof response.body.getReader !== 'function') throw new Error('streaming response bodies are unavailable');
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        if (!(value instanceof Uint8Array)) throw new Error('results.json returned an invalid stream chunk');
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel('results.json size limit exceeded');
+          throw new Error('results.json exceeds 4 MiB');
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return bytes;
+  }
+
+  async function load() {
+    if (!hash64.test(expectedDigest)) throw new Error('page lacks a finalized results digest');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch('results.json', {cache: 'no-store', redirect: 'error', credentials: 'omit', signal: controller.signal});
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!(response.headers.get('content-type') || '').toLowerCase().includes('application/json')) throw new Error('wrong results.json content type');
+      const lengthHeader = response.headers.get('content-length');
+      if (lengthHeader !== null) {
+        const declaredLength = Number(lengthHeader);
+        if (!Number.isInteger(declaredLength) || declaredLength < 0) throw new Error('results.json has an invalid content length');
+        if (declaredLength > 4194304) throw new Error('results.json exceeds 4 MiB');
+      }
+      const bytes = await readBoundedBody(response, 4194304);
+      if ((await sha256Hex(bytes)) !== expectedDigest) throw new Error('raw results.json digest does not match this page');
+      const text = new TextDecoder('utf-8', {fatal: true}).decode(bytes);
+      return validate(JSON.parse(text));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  load().then(render).catch(error => unavailable(`results.json validation failed: ${error.message}`));
+})();
+</script>
+</body>
+</html>

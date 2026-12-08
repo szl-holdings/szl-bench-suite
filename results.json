@@ -1,0 +1,34 @@
+{
+  "count": 0,
+  "data_state": "EMPTY_HONEST",
+  "generated_at": "2026-09-04T02:15:00Z",
+  "results": [],
+  "results_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "schema_version": "szl-bench-results/v2",
+  "sources": {
+    "engine": {
+      "genesis": "de352dd39bc106b2d64f8f4cad536e4a26317da6c38d64e282dcb107ab179c37",
+      "integrity": "VERIFIED_UNSIGNED_EMPTY_CHAIN",
+      "receipt_count": 1,
+      "receipt_head": "de352dd39bc106b2d64f8f4cad536e4a26317da6c38d64e282dcb107ab179c37",
+      "repo": "frontier-bench",
+      "revision": "8b1a3ecb5b567b7836f1d9242694722d316e241c"
+    },
+    "quant": {
+      "genesis": "cc56e0f6efe1479dd3daccc23d4dabcc0d78de079dac39509f5e4e0777143c0a",
+      "integrity": "VERIFIED_UNSIGNED_EMPTY_CHAIN",
+      "receipt_count": 1,
+      "receipt_head": "cc56e0f6efe1479dd3daccc23d4dabcc0d78de079dac39509f5e4e0777143c0a",
+      "repo": "quant-curve",
+      "revision": "3710a43d2566ea1bf820f5687aad07d3de8ea769"
+    },
+    "retrieval": {
+      "genesis": "dff9bc08a2b4cfed07337b8eb31ca7e6382f4a9da87314cc0e328a89fb89ab06",
+      "integrity": "VERIFIED_UNSIGNED_EMPTY_CHAIN",
+      "receipt_count": 1,
+      "receipt_head": "dff9bc08a2b4cfed07337b8eb31ca7e6382f4a9da87314cc0e328a89fb89ab06",
+      "repo": "retrieval-bench",
+      "revision": "ca61ce3f294db1b6deca9e0734c5605e6f58a01b"
+    }
+  }
+}
