@@ -1,0 +1,26 @@
+{
+ "artifacts": [
+  ".gitattributes",
+  "Dockerfile",
+  "README.md",
+  "assets",
+  "assets/szl-card",
+  "assets/szl-card/mesh-receipts.svg",
+  "assets/szl-card/org-context.svg",
+  "default.conf",
+  "index.html",
+  "results.json",
+  "szl",
+  "szl/SOURCE.json",
+  "szl/logos",
+  "szl/logos/szl_favicon.svg",
+  "szl/szl-design-system.css"
+ ],
+ "generated_utc": "2026-11-26T23:32:03Z",
+ "head": "d5b3cf18945dfd1974384dd89ca7a21c0868e307",
+ "kind": "space",
+ "renderer": "device stdlib fibonacci-axon v11",
+ "repo": "SZLHOLDINGS/szl-bench-suite",
+ "schema": "szl-holo-card/v1.1-ds-sp",
+ "sig_namespace": "file"
+}
