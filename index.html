@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-szl-holo-space-v2="szl-bench-suite">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'sha256-9ePbiYxuDM6h449EqXDivfoLMrfdhGRmYQmVq0FE1j8=' 'self'; img-src 'self'; script-src 'sha256-O435pAYsRt2BjLsyYoYBeoRsXQEs2SJf48ipTj9pt+w='; base-uri 'none'; form-action 'none'; object-src 'none'">
@@ -58,6 +58,7 @@
       nav[aria-label="Bench planes"] .btn[aria-pressed="true"]:focus-visible { outline-color: Highlight; }
     }
   </style>
+  <link rel="stylesheet" href="./szl-holo-v2.css" data-szl-holo-space-asset="style-v2" />
 </head>
 <body>
 <a class="skip-link" href="#evidence">Skip to evidence</a>
@@ -409,5 +410,6 @@
   load().then(render).catch(error => unavailable(`results.json validation failed: ${error.message}`));
 })();
 </script>
+  <script src="./szl-holo-v2.js" defer data-szl-holo-space-asset="script-v2"></script>
 </body>
 </html>
