@@ -58,6 +58,8 @@
       nav[aria-label="Bench planes"] .btn[aria-pressed="true"]:focus-visible { outline-color: Highlight; }
     }
   </style>
+  <meta name="szl-space-slug" content="szl-bench-suite" data-szl-space-holo-v2="true" />
+  <link rel="stylesheet" href="./szl-space-hologram.css" data-szl-space-holo-v2="style" />
 </head>
 <body>
 <a class="skip-link" href="#evidence">Skip to evidence</a>
@@ -409,5 +411,6 @@
   load().then(render).catch(error => unavailable(`results.json validation failed: ${error.message}`));
 })();
 </script>
+  <script src="./szl-space-hologram.js" defer data-szl-space-holo-v2="script"></script>
 </body>
 </html>
