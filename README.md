@@ -2,10 +2,22 @@
 
 Operational GitHub-side source mirror of the Hugging Face Space [SZLHOLDINGS/szl-bench-suite](https://huggingface.co/spaces/SZLHOLDINGS/szl-bench-suite), wired by the estate wiring lap on 2026-12-08. This repo carries the Space frontend, backend and Dockerfile so the app builds and runs from GitHub, aligned with the live Space.
 
+## Scope and data boundary
+
+The repository's clinical scope and data-acceptance rules are UNKNOWN. The excerpt does not state that it is non-clinical, that no PHI or no patient data is accepted, or that it is synthetic-only.
+
 ## Run it
 
 - ```bash
 docker build -t szl-bench-suite . && docker run -p 7860:7860 szl-bench-suite
+## What this is NOT
+
+- It is not a benchmark runner; the page performs no benchmark execution.
+- It does not treat demos, fixtures, projections, or in-memory harness output as measurements.
+- It claims no independent runtime witness; measured-truth receipts and controls live in the canonical repositories.
+- Its public page has no shared key or independently verifiable signature; controller HMACs authenticate operator assertions.
+- Its GitHub mirror omits files skipped as binary or over 256KB; binaries remain on the Space.
+
 ```
 - Live instance: https://huggingface.co/spaces/SZLHOLDINGS/szl-bench-suite
 
